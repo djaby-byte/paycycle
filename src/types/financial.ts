@@ -3,7 +3,7 @@ export type Frequency = "once" | "weekly" | "biweekly" | "monthly";
 
 export interface SpendingSettings { // first card in my plan
     currentBalance: number;
-    lowBalanceThreshold: number;
+    minimum: number;
     spreadSpendingEvenly: boolean;
 }
 
@@ -33,9 +33,18 @@ export interface SavingsGoal { // fourth card in my plan
 }
 
 export interface FinancialPlan { // full plan data structure
-    startDate: string;
+    startDate: DateString;
     spendingSettings: SpendingSettings;
     incomes: Income[];
     expenses: Expense[];
     savingsGoals: SavingsGoal[];
 }
+export interface FinancialEvent {
+    sourceId: string;
+    name: string;
+    amount: number;
+    date: string;
+    type: "income" | "expense";
+}
+
+
