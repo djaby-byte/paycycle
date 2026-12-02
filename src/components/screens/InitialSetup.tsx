@@ -1,33 +1,104 @@
+//this builds the initial setup screen: a backbutton, two number inputs and a checkbox.
+//it displays values supplied by page.tsx and sends changes back when the user edits them
+import {useState} from "react";
+import type { SpendingSettings } from "../../types/financial";
+
 interface InitialSetupProps {
+    spendingSettings: SpendingSettings;
+    onSettingsChange: (settings: SpendingSettings) => void;
     onBack: () => void;
 }
 
-export default function InitialSetup({ onBack }: InitialSetupProps) {
+export default function InitialSetup({
+    spendingSettings,
+    onSettingsChange,
+    onBack
+}: InitialSetupProps) {
+    const [balanceInput, setBalanceInput] = useState(
+        String(spendingSettings.currentBalance)
+    );
+
+    const [minimumInput, setMinimumInput] = useState(
+        String(spendingSettings.minimum)
+    );
+
     return (
         <section className="initial-setup">
             <button type="button" onClick={onBack}>
                 Back
             </button>
 
-            <h1>Let’s map your next 28 days</h1>
+            <h1>Let’s map your next month</h1>
 
             <p>
                 Start with how much money you have available to spend.
                 Leave out savings you don’t want to touch.
             </p>
 
-            <label htmlFor="starting-balance">
-                Starting Balance
-            </label>
+            <div>
+                <label htmlFor="starting-balance">
+                    Starting balance ($)
+                </label>
 
-            <input
-                id="starting-balance"
-                name="startingBalance"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="200.00"
-            />
+                <input
+                    id="starting-balance"
+                    type="number"
+                    step="0.01"
+                    placeholder="200.00"
+                    value={balanceInput}
+                    onChange={(event) => {
+                        const text = event.target.value;
+
+                        setBalanceInput(text);
+
+                        onSettingsChange({
+                            ...spendingSettings,
+                            currentBalance: text === "" ? 0 : Number(text)
+                        });
+                    }}
+                />
+            </div>
+
+            <div>
+                <label htmlFor="minimum-balance">
+                    Warn me when my balance drops below ($)
+                </label>
+
+                <input
+                    id="minimum-balance"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="50.00"
+                    value={minimumInput}
+                    onChange={(event) => {
+                        const text = event.target.value;
+
+                        setMinimumInput(text);
+
+                        onSettingsChange({
+                            ...spendingSettings,
+                            minimum: text === "" ? 0 : Number(text)
+                        });
+                    }}
+                />
+            </div>
+
+            <div>
+                <label>
+                    <input
+                        type="checkbox"
+                        checked={spendingSettings.spreadSpendingEvenly}
+                        onChange={(event) =>
+                            onSettingsChange({
+                                ...spendingSettings,
+                                spreadSpendingEvenly: event.target.checked
+                            })
+                        }
+                    />
+                    Spread my spending money evenly between paydays
+                </label>
+            </div>
         </section>
     );
 }
