@@ -1,9 +1,12 @@
+import About from "./About";
+
 interface WelcomeProps{
     getStarted: () => void;
     sampleDemo: () => void;
+    onAbout: ()=>void;
 }
 export default function Welcome({
-    getStarted, sampleDemo}: WelcomeProps){
+    getStarted, sampleDemo,onAbout}: WelcomeProps){
         return (
             <section className="Welcome">
                 <h1>Welcome to PayCycle</h1>
@@ -31,6 +34,13 @@ export default function Welcome({
                 >
                     Explore a sample plan
                 </button>
+                <button
+                type="button"
+                onClick={onAbout}
+                >
+                    About PayCycle
+                </button>
+
             </section>
         );
     }
