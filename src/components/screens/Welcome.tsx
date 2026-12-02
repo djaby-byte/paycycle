@@ -13,7 +13,7 @@ export default function Welcome({
 
                 <p>
                     Enter what's coming in and what's going out. We'll map the next 
-                    28 days so you can spot a tight day before it happens and still make room for savings.
+                    month so you can spot a tight day before it happens and still make room for savings.
                 </p>
 
                 <button
