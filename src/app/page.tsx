@@ -3,10 +3,13 @@
 import { useState } from "react";
 import Welcome from "../components/screens/Welcome";
 import InitialSetup from "../components/screens/InitialSetup";
+import initialStore from "../data/initialStore.json";
+import type { SpendingSettings } from "../types/financial";
 
 export default function Home() {
     const [screen, setScreen] = useState<"welcome" | "setup">("welcome");
-
+    const [spendingSettings, setSpendingSettings] =
+    useState<SpendingSettings>(initialStore.spendingSettings);
     function handleGetStarted() {
         setScreen("setup");
     }
@@ -27,7 +30,11 @@ export default function Home() {
                     sampleDemo={handleSampleDemo}
                 />
             ) : (
-                <InitialSetup onBack={handleBack} />
+                <InitialSetup
+                spendingSettings={spendingSettings}
+                onSettingsChange={setSpendingSettings}
+                onBack={handleBack}
+                />
             )}
         </main>
     );
