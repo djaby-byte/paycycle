@@ -1,0 +1,11 @@
+{
+    "startDate": "",
+    "spendingSettings": {
+        "currentBalance": 0,
+        "minimum": 50,
+        "spreadSpendingEvenly": true
+    },
+    "incomes": [],
+    "expenses": [],
+    "savingsGoals": []
+}

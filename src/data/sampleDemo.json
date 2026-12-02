@@ -1,0 +1,59 @@
+{
+    "startDate": "2026-12-01",
+    "spendingSettings": {
+        "currentBalance": 850,
+        "minimum": 50,
+        "spreadSpendingEvenly": true
+    },
+    "incomes": [
+        {
+            "id": "inc-1",
+            "name": "Part-time job",
+            "amount": 650,
+            "nextPayday": "2026-12-04",
+            "frequency": "biweekly"
+        },
+        {
+            "id": "inc-2",
+            "name": "Tutoring",
+            "amount": 100,
+            "nextPayday": "2026-12-07",
+            "frequency": "weekly"
+        }
+    ],
+    "expenses": [
+        {
+            "id": "exp-1",
+            "name": "Rent",
+            "amount": 900,
+            "nextDueDate": "2026-12-03",
+            "frequency": "monthly",
+            "category": "Housing"
+        },
+        {
+            "id": "exp-2",
+            "name": "Phone bill",
+            "amount": 45,
+            "nextDueDate": "2026-12-10",
+            "frequency": "monthly",
+            "category": "Utilities"
+        },
+        {
+            "id": "exp-3",
+            "name": "Groceries",
+            "amount": 75,
+            "nextDueDate": "2026-12-06",
+            "frequency": "weekly",
+            "category": "Food"
+        }
+    ],
+    "savingsGoals": [
+        {
+            "id": "goal-1",
+            "name": "Emergency fund",
+            "targetAmount": 1000,
+            "savedAmount": 250,
+            "targetDate": "2027-03-01"
+        }
+    ]
+}
