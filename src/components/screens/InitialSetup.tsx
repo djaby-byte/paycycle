@@ -2,17 +2,22 @@
 //it displays values supplied by page.tsx and sends changes back when the user edits them
 import {useState} from "react";
 import type { SpendingSettings } from "../../types/financial";
+import type { ReactNode } from "react";
+
+
 
 interface InitialSetupProps {
     spendingSettings: SpendingSettings;
     onSettingsChange: (settings: SpendingSettings) => void;
     onBack: () => void;
+    children?: ReactNode;
 }
 
 export default function InitialSetup({
     spendingSettings,
     onSettingsChange,
-    onBack
+    onBack,
+    children
 }: InitialSetupProps) {
     const [balanceInput, setBalanceInput] = useState(
         String(spendingSettings.currentBalance)
@@ -34,6 +39,11 @@ export default function InitialSetup({
                 Start with how much money you have available to spend.
                 Leave out savings you don’t want to touch.
             </p>
+            <h2 className="setup_heading">
+                <span className="setup_number">1</span>
+                Starting spending balance
+            
+            </h2>
 
             <div>
                 <label htmlFor="starting-balance">
@@ -99,6 +109,7 @@ export default function InitialSetup({
                     Spread my spending money evenly between paydays
                 </label>
             </div>
+            {children}
         </section>
     );
 }
