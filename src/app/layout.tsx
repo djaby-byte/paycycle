@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import FinancialPlanProvider from "../components/FinancialPlanProvider";
 import "./globals.css";
 
 export default function RootLayout({
@@ -8,7 +9,11 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en">
-            <body>{children}</body>
+            <body>
+                <FinancialPlanProvider>
+                    {children}
+                </FinancialPlanProvider>
+            </body>
         </html>
     );
 }
