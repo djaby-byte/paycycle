@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Welcome from "../components/screens/Welcome";
 import InitialSetup from "../components/screens/InitialSetup";
 import { useFinancialPlanContext } from "../components/FinancialPlanProvider";
+import PlanDetails from "../components/forms/PlanDetails";
 
 export default function Home() {
     const router = useRouter();
@@ -13,7 +14,7 @@ export default function Home() {
     const [screen, setScreen] =
         useState<"welcome" | "setup">("welcome");
 
-    const { spendingSettings, setSpendingSettings } =
+    const { plan, setPlan, spendingSettings, setSpendingSettings } =
         useFinancialPlanContext();
 
     function handleGetStarted() {
@@ -47,7 +48,10 @@ export default function Home() {
                     spendingSettings={spendingSettings}
                     onSettingsChange={setSpendingSettings}
                     onBack={handleBack}
-                />
+                >
+
+                    <PlanDetails plan={plan} setPlan={setPlan} />
+                </InitialSetup>
             )}
         </main>
     );
