@@ -89,7 +89,7 @@ export default function Dashboard({ plan, onEditSettings, onReset }: DashboardPr
                     <div className="dashboard__card">
                         <p>Low-balance warning</p>
                         <strong className="dashboard__amount">
-                            {formatMoney(plan.spendingSettings.minimum)}
+                            {formatMoney(plan.spendingSettings.minimumThreshold)}
                         </strong>
                         <small>Your selected warning threshold.</small>
                     </div>
