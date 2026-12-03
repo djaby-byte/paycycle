@@ -1,9 +1,10 @@
 export type DateString = string; // YYYY-MM-DD
 export type Frequency = "once" | "weekly" | "biweekly" | "monthly";
+export type BalanceStatus = "healthy" | "low" | "negative"; //healthy meets threshold, low below threshold, negative is well negative
 
 export interface SpendingSettings { // first card in my plan
     currentBalance: number;
-    minimum: number;
+    minimumThreshold: number;
     spreadSpendingEvenly: boolean;
 }
 
@@ -46,5 +47,20 @@ export interface FinancialEvent {
     date: string;
     type: "income" | "expense";
 }
-
-
+export interface DailyForecast {
+    date: DateString;
+    openingBalance: number;
+    income: number;
+    expenses: number;
+    closingBalance: number;
+    status: BalanceStatus;
+}
+export interface ForecastSummary {
+    startingBalance: number;
+    endingBalance: number;
+    totalIncome: number;
+    totalExpenses: number;
+    lowestBalance: number;
+    lowBalanceDays: number;
+    negativeBalanceDays: number;
+}
