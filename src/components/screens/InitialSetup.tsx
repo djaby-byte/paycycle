@@ -19,7 +19,7 @@ export default function InitialSetup({
     );
 
     const [minimumInput, setMinimumInput] = useState(
-        String(spendingSettings.minimum)
+        String(spendingSettings.minimumThreshold)
     );
 
     return (
@@ -78,7 +78,7 @@ export default function InitialSetup({
 
                         onSettingsChange({
                             ...spendingSettings,
-                            minimum: text === "" ? 0 : Number(text)
+                            minimumThreshold: text === "" ? 0 : Number(text)
                         });
                     }}
                 />
