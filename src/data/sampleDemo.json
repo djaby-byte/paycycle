@@ -2,7 +2,7 @@
     "startDate": "2026-12-01",
     "spendingSettings": {
         "currentBalance": 850,
-        "minimum": 50,
+        "minimumThreshold": 50,
         "spreadSpendingEvenly": true
     },
     "incomes": [
