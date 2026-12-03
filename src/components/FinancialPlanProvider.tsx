@@ -8,9 +8,14 @@ import type {
 } from "react";
 
 import initialStore from "../data/initialStore.json";
-import type { SpendingSettings } from "../types/financial";
+import type {
+    FinancialPlan,
+    SpendingSettings
+} from "../types/financial";
 
 interface FinancialPlanContextValue {
+    plan: FinancialPlan;
+    setPlan: Dispatch<SetStateAction<FinancialPlan>>;
     spendingSettings: SpendingSettings;
     setSpendingSettings: Dispatch<SetStateAction<SpendingSettings>>;
 }
@@ -23,12 +28,33 @@ export default function FinancialPlanProvider({
 }: {
     children: ReactNode;
 }) {
-    const [spendingSettings, setSpendingSettings] =
-        useState<SpendingSettings>(initialStore.spendingSettings);
+    const [plan, setPlan] = useState<FinancialPlan>(() => ({
+        startDate: initialStore.startDate,
+        spendingSettings: { ...initialStore.spendingSettings },
+        incomes: [],
+        expenses: [],
+        savingsGoals: []
+    }));
+
+    const setSpendingSettings:
+        Dispatch<SetStateAction<SpendingSettings>> = (update) => {
+            setPlan((previousPlan) => ({
+                ...previousPlan,
+                spendingSettings:
+                    typeof update === "function"
+                        ? update(previousPlan.spendingSettings)
+                        : update
+            }));
+        };
 
     return (
         <FinancialPlanContext.Provider
-            value={{ spendingSettings, setSpendingSettings }}
+            value={{
+                plan,
+                setPlan,
+                spendingSettings: plan.spendingSettings,
+                setSpendingSettings
+            }}
         >
             {children}
         </FinancialPlanContext.Provider>
