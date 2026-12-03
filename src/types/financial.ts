@@ -1,6 +1,7 @@
 export type DateString = string; // YYYY-MM-DD
 export type Frequency = "once" | "weekly" | "biweekly" | "monthly";
 export type BalanceStatus = "healthy" | "low" | "negative"; //healthy meets threshold, low below threshold, negative is well negative
+export type SavingsStatus = "completed" | "in-progress" | "overdue";
 
 export interface SpendingSettings { // first card in my plan
     currentBalance: number;
@@ -63,4 +64,28 @@ export interface ForecastSummary {
     lowestBalance: number;
     lowBalanceDays: number;
     negativeBalanceDays: number;
+}
+
+export interface SavingsProjection {
+    goalId: string;
+    name: string;
+    remainingAmount: number;
+    daysRemaining: number;
+    progressPercentage: number;
+    requiredDailySavings: number;
+    requiredWeeklySavings: number;
+    status: SavingsStatus;
+}
+
+export interface DailySavingsContribution {
+    goalId: string;
+    date: DateString;
+    amount: number;
+}
+
+export interface SavingsFeasibility {
+    isFeasible: boolean;
+    totalRequiredSavings: number;
+    lowestProjectedBalance: number;
+    shortfall: number;
 }
