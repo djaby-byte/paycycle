@@ -1,5 +1,5 @@
-import { DateString, Frequency, FinancialEvent, Income, Expense, BalanceStatus, FinancialPlan, DailyForecast, ForecastSummary} from "../types/financial";
-import {getOccurrenceDates,  generateFinancialEvents} from "./recurrence"
+import { DateString, FinancialEvent, Income, Expense, BalanceStatus, FinancialPlan, DailyForecast, ForecastSummary} from "../types/financial";
+import {generateFinancialEvents} from "./recurrence"
 
 
 //an array of all financial events that happen in one day
