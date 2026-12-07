@@ -89,3 +89,32 @@ export interface SavingsFeasibility {
     lowestProjectedBalance: number;
     shortfall: number;
 }
+export interface DailyBudget {
+    date: DateString;
+    openingBalance: number;
+    income: number;
+    expenses: number;
+    savingsContribution: number;
+    spendingAllowance: number;
+    closingBalance: number;
+    status: BalanceStatus;
+}
+
+export interface BudgetSummary {
+    dailySpendingAllowance: number;
+    totalSpendingAllowance: number;
+    totalIncome: number;
+    totalExpenses: number;
+    totalSavings: number;
+    startingBalance: number;
+    endingBalance: number;
+    lowestBalance: number;
+    lowBalanceDays: number;
+    negativeBalanceDays: number;
+    isFeasible: boolean;
+}
+
+export interface BudgetPlan {
+    dailyBudgets: DailyBudget[];
+    summary: BudgetSummary;
+}
