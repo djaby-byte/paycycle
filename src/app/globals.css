@@ -997,3 +997,23 @@ body {
     margin: 16px 0 0;
     color: #a2dfbf;
 }
+
+.dashboard__brand-button {
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: #f2cf83;
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.dashboard__brand-button:focus-visible {
+    outline: 3px solid #f2cf83;
+    outline-offset: 4px;
+}
+
+.dashboard .dashboard__forecast-note {
+    margin-top: 20px;
+}

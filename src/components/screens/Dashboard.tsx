@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { FinancialPlan } from "../../types/financial";
+import ForecastOverview from "../dashboard/ForecastOverview";
 
 interface DashboardProps {
     plan: FinancialPlan;
     onEditSettings: () => void;
-    onReset: () => void;
+    onReset?: () => void;
+    onHome?: () => void;
+    isSample?: boolean;
 }
 
 function formatMoney(amount: number) {
@@ -15,6 +18,10 @@ function formatMoney(amount: number) {
 }
 
 function formatDate(date: string) {
+    if (!date) {
+        return "Not set";
+    }
+
     return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
@@ -29,49 +36,102 @@ const frequencyLabels = {
     monthly: "Every month"
 };
 
-export default function Dashboard({ plan, onEditSettings, onReset }: DashboardProps) {
+export default function Dashboard({
+    plan,
+    onEditSettings,
+    onReset,
+    onHome,
+    isSample = true
+}: DashboardProps) {
     return (
         <main className="dashboard">
             <div className="dashboard__container">
-                <nav className="dashboard__nav" aria-label="Main navigation">
-                    <Link href="/" className="dashboard__brand">
-                        PayCycle
-                    </Link>
+                <nav
+                    className="dashboard__nav"
+                    aria-label="Main navigation"
+                >
+                    {onHome ? (
+                        <button
+                            type="button"
+                            className="dashboard__button dashboard__button--secondary"
+                            onClick={onHome}
+                        >
+                            PayCycle
+                        </button>
+                    ) : (
+                        <Link href="/" className="dashboard__brand">
+                            PayCycle
+                        </Link>
+                    )}
 
                     <div className="dashboard__nav-links">
-                        <Link href="/about"
-                        className="dashboard__nav-control"> 
+                        <Link
+                            href="/about"
+                            className="dashboard__nav-control"
+                        >
                             About
                         </Link>
+
                         <button
                             type="button"
                             className="dashboard__nav-control"
                             onClick={onEditSettings}
                         >
-                            Edit sample settings
+                            {isSample
+                                ? "Edit sample settings"
+                                : "Edit my plan"}
                         </button>
 
-                        <button
-                            type="button"
-                            className="dashboard__nav-control"
-                            onClick={onReset}
-                        >
-                            Reset sample
-                        </button>
+                        {isSample && onReset && (
+                            <button
+                                type="button"
+                                className="dashboard__nav-control"
+                                onClick={onReset}
+                            >
+                                Reset sample
+                            </button>
+                        )}
 
-                        <Link href="/" className="dashboard__nav-control">
-                            Back to home</Link>
+                        {onHome ? (
+                            <button
+                                type="button"
+                                className="dashboard__nav-control"
+                                onClick={onHome}
+                            >
+                                Back to home
+                            </button>
+                        ) : (
+                            <Link
+                                href="/"
+                                className="dashboard__nav-control"
+                            >
+                                Back to home
+                            </Link>
+                        )}
                     </div>
                 </nav>
 
                 <header className="dashboard__header">
-                    <p className="dashboard__eyebrow">SAMPLE PLAN</p>
-                    <h1>A little clarity before your next payday.</h1>
-                    <p>
-                        Explore a fictional plan starting{" "}
-                        {formatDate(plan.startDate)}.
-                        This sample is separate from your own settings.
+                    <p className="dashboard__eyebrow">
+                        {isSample ? "SAMPLE PLAN" : "YOUR PLAN"}
                     </p>
+
+                    <h1>
+                        A little clarity before your next payday.
+                    </h1>
+
+                    <p>
+                        {isSample
+                            ? "Explore a fictional plan starting "
+                            : "Your plan starts "}
+                        {formatDate(plan.startDate)}.
+                    </p>
+
+                    {isSample && (
+                        <p>
+                            This sample is separate from your own settings.
+                        </p>
+                    )}
                 </header>
 
                 <section
@@ -80,50 +140,84 @@ export default function Dashboard({ plan, onEditSettings, onReset }: DashboardPr
                 >
                     <div className="dashboard__card">
                         <p>Starting spending balance</p>
+
                         <strong className="dashboard__amount">
-                            {formatMoney(plan.spendingSettings.currentBalance)}
+                            {formatMoney(
+                                plan.spendingSettings.currentBalance
+                            )}
                         </strong>
-                        <small>Emergency savings are separate.</small>
+
+                        <small>
+                            Emergency savings are separate.
+                        </small>
                     </div>
 
                     <div className="dashboard__card">
                         <p>Low-balance warning</p>
+
                         <strong className="dashboard__amount">
-                            {formatMoney(plan.spendingSettings.minimumThreshold)}
+                            {formatMoney(
+                                plan.spendingSettings.minimumThreshold
+                            )}
                         </strong>
-                        <small>Your selected warning threshold.</small>
+
+                        <small>
+                            Your selected warning threshold.
+                        </small>
                     </div>
 
                     <div className="dashboard__card">
                         <p>Income sources</p>
+
                         <strong className="dashboard__amount dashboard__amount--income">
                             {plan.incomes.length}
                         </strong>
-                        <small>Scheduled sources of money coming in.</small>
+
+                        <small>
+                            Scheduled sources of money coming in.
+                        </small>
                     </div>
 
                     <div className="dashboard__card">
                         <p>Expense entries</p>
+
                         <strong className="dashboard__amount">
                             {plan.expenses.length}
                         </strong>
-                        <small>Recurring and one-time expenses.</small>
+
+                        <small>
+                            Recurring and one-time expenses.
+                        </small>
                     </div>
                 </section>
 
                 <section className="dashboard__section">
-                    <p className="dashboard__eyebrow">MONEY COMING IN</p>
+                    <ForecastOverview plan={plan} />
+                    <section className="dashboard__section"></section>
+                        <p className="dashboard__eyebrow">
+                        MONEY COMING IN
+                        </p>
+
                     <h2>Your income</h2>
+
+                    {plan.incomes.length === 0 && (
+                        <p>No income sources added yet.</p>
+                    )}
 
                     <ul className="dashboard__list">
                         {plan.incomes.map((income) => (
-                            <li className="dashboard__row" key={income.id}>
+                            <li
+                                className="dashboard__row"
+                                key={income.id}
+                            >
                                 <div>
                                     <h3>{income.name}</h3>
+
                                     <p>
                                         {frequencyLabels[income.frequency]}
                                         {" · "}
-                                        Next payday: {formatDate(income.nextPayday)}
+                                        Next payday:{" "}
+                                        {formatDate(income.nextPayday)}
                                     </p>
                                 </div>
 
@@ -136,21 +230,34 @@ export default function Dashboard({ plan, onEditSettings, onReset }: DashboardPr
                 </section>
 
                 <section className="dashboard__section">
-                    <p className="dashboard__eyebrow">BILLS AND SPENDING</p>
+                    <p className="dashboard__eyebrow">
+                        BILLS AND SPENDING
+                    </p>
+
                     <h2>Your expenses</h2>
+
+                    {plan.expenses.length === 0 && (
+                        <p>No expenses added yet.</p>
+                    )}
 
                     <ul className="dashboard__list">
                         {plan.expenses.map((expense) => (
-                            <li className="dashboard__row" key={expense.id}>
+                            <li
+                                className="dashboard__row"
+                                key={expense.id}
+                            >
                                 <div>
                                     <h3>{expense.name}</h3>
+
                                     <p>
                                         {expense.category}
                                         {" · "}
                                         {frequencyLabels[expense.frequency]}
                                     </p>
+
                                     <p>
-                                        Next due: {formatDate(expense.nextDueDate)}
+                                        Next due:{" "}
+                                        {formatDate(expense.nextDueDate)}
                                     </p>
                                 </div>
 
@@ -163,19 +270,30 @@ export default function Dashboard({ plan, onEditSettings, onReset }: DashboardPr
                 </section>
 
                 <section className="dashboard__section">
-                    <p className="dashboard__eyebrow">EMERGENCY SAVINGS</p>
+                    <p className="dashboard__eyebrow">
+                        EMERGENCY SAVINGS
+                    </p>
+
                     <h2>Build your cushion</h2>
+
+                    {plan.savingsGoals.length === 0 && (
+                        <p>No savings goals added yet.</p>
+                    )}
 
                     <div className="dashboard__goals">
                         {plan.savingsGoals.map((goal) => (
-                            <div className="dashboard__card" key={goal.id}>
+                            <div
+                                className="dashboard__card"
+                                key={goal.id}
+                            >
                                 <h3>{goal.name}</h3>
 
                                 <p>
                                     <strong className="dashboard__amount">
                                         {formatMoney(goal.savedAmount)}
                                     </strong>
-                                    {" "}of {formatMoney(goal.targetAmount)}
+                                    {" "}of{" "}
+                                    {formatMoney(goal.targetAmount)}
                                 </p>
 
                                 <progress
@@ -189,7 +307,8 @@ export default function Dashboard({ plan, onEditSettings, onReset }: DashboardPr
                                 />
 
                                 <p>
-                                    Target date: {formatDate(goal.targetDate)}
+                                    Target date:{" "}
+                                    {formatDate(goal.targetDate)}
                                 </p>
 
                                 <small>
@@ -202,7 +321,9 @@ export default function Dashboard({ plan, onEditSettings, onReset }: DashboardPr
                 </section>
 
                 <footer className="dashboard__footer">
-                    Sample data for exploring PayCycle.
+                    {isSample
+                        ? "Sample data for exploring PayCycle."
+                        : "Your plan is based on the amounts and dates you entered."}
                 </footer>
             </div>
         </main>

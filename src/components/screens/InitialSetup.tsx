@@ -10,6 +10,7 @@ interface InitialSetupProps {
     spendingSettings: SpendingSettings;
     onSettingsChange: (settings: SpendingSettings) => void;
     onBack: () => void;
+    onComplete?: () => void;
     children?: ReactNode;
 }
 
@@ -17,6 +18,7 @@ export default function InitialSetup({
     spendingSettings,
     onSettingsChange,
     onBack,
+    onComplete,
     children
 }: InitialSetupProps) {
     const [balanceInput, setBalanceInput] = useState(
@@ -32,10 +34,13 @@ export default function InitialSetup({
             className="initial-setup"
             onSubmit={(event) => {
                 event.preventDefault();
-
+                if (onComplete) {
+                    onComplete();
+                }
+                else{
                 setValidationMessage(
                 "All fields are valid."
-                );
+                );}
             }}
             onChangeCapture={() => setValidationMessage("")}
             onClickCapture={() => setValidationMessage("")}
@@ -127,8 +132,7 @@ export default function InitialSetup({
             {children}
             <footer className="setup_validation">   
                 <button type="submit" className="setup_add">   
-                    Check my plan
-
+                    {onComplete ? "View my plan" : "Check my plan"}
                 </button>
                 <p role="status" aria-live="polite">
                     {validationMessage}
