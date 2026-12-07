@@ -1,11 +1,12 @@
-import type { FinancialPlan } from "../../types/financial";
-import {
-    generateDailyForecast,
-    generateForecastSummary
-} from "../../lib/forecast";
+import type {
+    BudgetPlan,
+    FinancialPlan
+} from "../../types/financial";
 
 interface ForecastOverviewProps {
     plan: FinancialPlan;
+    budget: BudgetPlan;
+    endDate: string;
 }
 
 function formatMoney(amount: number) {
@@ -13,14 +14,6 @@ function formatMoney(amount: number) {
         style: "currency",
         currency: "USD"
     }).format(amount);
-}
-
-function toDateString(date: Date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
 }
 
 function formatDate(date: string) {
@@ -31,68 +24,70 @@ function formatDate(date: string) {
     });
 }
 
-function getForecastEnd(startDate: string) {
-    const start = new Date(`${startDate}T12:00:00`);
-
-    const nextMonth = new Date(
-        start.getFullYear(),
-        start.getMonth() + 1,
-        1,
-        12
-    );
-
-    const lastDayOfNextMonth = new Date(
-        nextMonth.getFullYear(),
-        nextMonth.getMonth() + 1,
-        0,
-        12
-    ).getDate();
-
-    nextMonth.setDate(
-        Math.min(start.getDate(), lastDayOfNextMonth)
-    );
-
-    // Stop the day before the next monthly boundary.
-    // The forecast function includes its end date.
-    nextMonth.setDate(nextMonth.getDate() - 1);
-
-    return toDateString(nextMonth);
-}
-
 export default function ForecastOverview({
-    plan
+    plan,
+    budget,
+    endDate
 }: ForecastOverviewProps) {
-    if (!plan.startDate) {
-        return null;
-    }
+    const { summary } = budget;
 
-    const endDate = getForecastEnd(plan.startDate);
-
-    const forecast = generateDailyForecast(
-        plan,
-        plan.startDate,
-        endDate
+    const firstNegativeDay = budget.dailyBudgets.find(
+        (day) => day.status === "negative"
     );
 
-    const summary = generateForecastSummary(forecast);
+    const firstLowDay = budget.dailyBudgets.find(
+        (day) => day.status === "low"
+    );
 
     return (
         <section className="dashboard__section">
             <p className="dashboard__eyebrow">MONTH AHEAD</p>
 
-            <h2>Your projected balance</h2>
+            <h2>Your projected budget</h2>
 
             <p>
                 {formatDate(plan.startDate)} through {formatDate(endDate)}
             </p>
 
             <p>
-                This forecast includes scheduled income and expenses.
-                Savings contributions and the daily spending allowance
-                are not included yet.
+                These balances assume you make the planned savings
+                contributions and spend the full daily allowance.
+                They are projections, not actual transactions.
             </p>
 
-            <div className="dashboard__summary">
+            <div className="dashboard__card">
+                <h3>
+                    {summary.isFeasible
+                        ? "Your projected balance stays at or above your minimum."
+                        : "Your plan needs attention."}
+                </h3>
+
+                {firstNegativeDay ? (
+                    <p>
+                        Your first projected negative balance is{" "}
+                        {formatMoney(firstNegativeDay.closingBalance)}
+                        {" "}on {formatDate(firstNegativeDay.date)}.
+                    </p>
+                ) : firstLowDay ? (
+                    <p>
+                        Your balance first falls below your{" "}
+                        {formatMoney(plan.spendingSettings.minimumThreshold)}
+                        {" "}minimum on {formatDate(firstLowDay.date)}.
+                    </p>
+                ) : (
+                    <p>
+                        No end-of-day balance falls below your chosen
+                        minimum during this period.
+                    </p>
+                )}
+
+                <small>
+                    This assessment depends on the amounts and dates
+                    entered in your plan.
+                </small>
+            </div>
+
+            <div className="dashboard__summary dashboard__budget-cards">
                 <div className="dashboard__card">
                     <p>Income during this period</p>
 
@@ -106,6 +101,26 @@ export default function ForecastOverview({
 
                     <strong className="dashboard__amount dashboard__amount--expense">
                         {formatMoney(summary.totalExpenses)}
+                    </strong>
+                </div>
+
+                <div className="dashboard__card">
+                    <p>Planned savings contributions</p>
+
+                    <strong className="dashboard__amount">
+                        {formatMoney(summary.totalSavings)}
+                    </strong>
+
+                    <small>
+                        Additional contributions, not money already saved.
+                    </small>
+                </div>
+
+                <div className="dashboard__card">
+                    <p>Total spending allowance</p>
+
+                    <strong className="dashboard__amount">
+                        {formatMoney(summary.totalSpendingAllowance)}
                     </strong>
                 </div>
 
@@ -124,6 +139,35 @@ export default function ForecastOverview({
                         {formatMoney(summary.endingBalance)}
                     </strong>
                 </div>
+            </div>
+
+            <div className="dashboard__card dashboard__spending-card">
+                <p className="dashboard__eyebrow">
+                    DAILY SPENDING ALLOWANCE
+                </p>
+
+                <h3>
+                    {plan.spendingSettings.spreadSpendingEvenly
+                        ? "An even amount each day"
+                        : "An allowance that adjusts between pay cycles"}
+                </h3>
+
+                <strong className="dashboard__amount">
+                    {formatMoney(summary.dailySpendingAllowance)}
+                </strong>
+
+                <p>
+                    {plan.spendingSettings.spreadSpendingEvenly
+                        ? "Per day throughout the displayed forecast period."
+                        : `Allowance for ${formatDate(plan.startDate)}. Later pay cycles may have different amounts.`}
+                </p>
+
+                <small>
+                    The allowance accounts for scheduled expenses,
+                    planned savings, and your minimum balance.
+                    A zero allowance does not necessarily mean all
+                    commitments are affordable—check the warning above.
+                </small>
             </div>
 
             <p className="dashboard__forecast-note">

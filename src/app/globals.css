@@ -1017,3 +1017,266 @@ body {
 .dashboard .dashboard__forecast-note {
     margin-top: 20px;
 }
+
+.dashboard__budget-cards {
+    margin-top: 20px;
+}
+
+.dashboard__spending-card {
+    margin-top: 24px;
+}
+/* Budget calendar */
+
+.budget-calendar__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin: 20px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.budget-calendar__legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #d4bdc7;
+    font-size: 0.875rem;
+}
+
+.budget-calendar__dot {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.budget-calendar__dot--healthy {
+    background: #a2dfbf;
+}
+
+.budget-calendar__dot--low {
+    background: #f2cf83;
+}
+
+.budget-calendar__dot--negative {
+    background: #ffb5c2;
+}
+
+.budget-calendar__months {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.budget-calendar__month {
+    min-width: 0;
+}
+
+.budget-calendar__month h3 {
+    margin: 0 0 20px;
+}
+
+.budget-calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.budget-calendar__weekday {
+    padding-bottom: 8px;
+    color: #d4bdc7;
+    text-align: center;
+    font-size: 0.75rem;
+}
+
+.budget-calendar__day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 54px;
+    padding: 6px 2px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.budget-calendar__day--healthy {
+    background: #203a30;
+    color: #a2dfbf;
+    border-color: #527b65;
+}
+
+.budget-calendar__day--low {
+    background: #49391e;
+    color: #f2cf83;
+    border-color: #927342;
+}
+
+.budget-calendar__day--negative {
+    background: #4c202d;
+    color: #ffb5c2;
+    border-color: #975367;
+}
+
+.budget-calendar__day:hover {
+    filter: brightness(1.2);
+}
+
+.budget-calendar__day[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px #fff5ed;
+}
+
+.budget-calendar__day:focus-visible {
+    outline: 3px solid #f2cf83;
+    outline-offset: 3px;
+}
+
+.budget-calendar__day-status {
+    font-size: 0.625rem;
+    font-weight: 400;
+}
+
+.budget-calendar__details {
+    margin-top: 20px;
+}
+
+.budget-calendar__breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+
+.budget-calendar__breakdown dt {
+    margin-bottom: 8px;
+    color: #d4bdc7;
+    font-size: 0.875rem;
+}
+
+.budget-calendar__breakdown dd {
+    margin: 0;
+    color: #fff5ed;
+    font-size: 1.25rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.budget-calendar__note {
+    color: #d4bdc7;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+    .budget-calendar__months {
+        grid-template-columns: 1fr;
+    }
+
+    .budget-calendar__breakdown {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+/* Weekly budget chart */
+
+.weekly-chart__weeks {
+    display: grid;
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.weekly-chart__week {
+    min-width: 0;
+}
+
+.weekly-chart__heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.weekly-chart__heading h3,
+.weekly-chart__heading p {
+    margin: 0;
+}
+
+.weekly-chart__heading p,
+.weekly-chart__partial {
+    color: #d4bdc7;
+    font-size: 0.875rem;
+}
+
+.weekly-chart__rows {
+    display: grid;
+    gap: 20px;
+    margin: 24px 0 0;
+}
+
+.weekly-chart__row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+}
+
+.weekly-chart__row dt {
+    color: #d4bdc7;
+    font-size: 0.875rem;
+}
+
+.weekly-chart__row dd {
+    min-width: 0;
+    margin: 0;
+}
+
+.weekly-chart__amount {
+    display: block;
+    margin-bottom: 8px;
+    color: #fff5ed;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.weekly-chart__track {
+    height: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #603244;
+}
+
+.weekly-chart__bar {
+    height: 100%;
+    border-radius: inherit;
+}
+
+.weekly-chart__bar--expenses {
+    background: #ffb5c2;
+}
+
+.weekly-chart__bar--savings {
+    background: #f2cf83;
+}
+
+.weekly-chart__bar--spending {
+    background: #a2dfbf;
+}
+
+.weekly-chart__note {
+    color: #d4bdc7;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .weekly-chart__row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}

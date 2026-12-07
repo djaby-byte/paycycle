@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { FinancialPlan } from "../../types/financial";
+import { generateBudgetPlan } from "../../lib/budget";
 import ForecastOverview from "../dashboard/ForecastOverview";
-
+import BudgetCalendar from "../dashboard/BudgetCalendar";
+import WeeklyBarChart from "../dashboard/WeeklyBarChart";
+import SavingsPlanner from "../dashboard/SavingsPlanner";
 interface DashboardProps {
     plan: FinancialPlan;
     onEditSettings: () => void;
@@ -29,6 +32,42 @@ function formatDate(date: string) {
     });
 }
 
+function toDateString(date: Date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function getForecastEnd(startDate: string) {
+    const start = new Date(`${startDate}T12:00:00`);
+
+    const nextMonth = new Date(
+        start.getFullYear(),
+        start.getMonth() + 1,
+        1,
+        12
+    );
+
+    const lastDayOfNextMonth = new Date(
+        nextMonth.getFullYear(),
+        nextMonth.getMonth() + 1,
+        0,
+        12
+    ).getDate();
+
+    nextMonth.setDate(
+        Math.min(start.getDate(), lastDayOfNextMonth)
+    );
+
+    // Stop the day before the next monthly boundary.
+    // The forecast function includes its end date.
+    nextMonth.setDate(nextMonth.getDate() - 1);
+
+    return toDateString(nextMonth);
+}
+
 const frequencyLabels = {
     once: "One time",
     weekly: "Every week",
@@ -43,6 +82,14 @@ export default function Dashboard({
     onHome,
     isSample = true
 }: DashboardProps) {
+    const endDate = plan.startDate
+        ? getForecastEnd(plan.startDate)
+        : "";
+
+    const budget = plan.startDate
+        ? generateBudgetPlan(plan, plan.startDate, endDate)
+        : null;
+
     return (
         <main className="dashboard">
             <div className="dashboard__container">
@@ -191,12 +238,28 @@ export default function Dashboard({
                     </div>
                 </section>
 
+                {budget ? (
+                    <> 
+                    
+                        <ForecastOverview
+                            plan={plan}
+                            budget={budget}
+                            endDate={endDate}
+                        />
+                        <BudgetCalendar days = {budget.dailyBudgets} />
+                        <WeeklyBarChart days = {budget.dailyBudgets} />
+
+                    </>
+                ) : (
+                    <p>
+                        Select a start date to see your projected budget.
+                    </p>
+                )}
+
                 <section className="dashboard__section">
-                    <ForecastOverview plan={plan} />
-                    <section className="dashboard__section"></section>
-                        <p className="dashboard__eyebrow">
+                    <p className="dashboard__eyebrow">
                         MONEY COMING IN
-                        </p>
+                    </p>
 
                     <h2>Your income</h2>
 
@@ -269,57 +332,10 @@ export default function Dashboard({
                     </ul>
                 </section>
 
-                <section className="dashboard__section">
-                    <p className="dashboard__eyebrow">
-                        EMERGENCY SAVINGS
-                    </p>
-
-                    <h2>Build your cushion</h2>
-
-                    {plan.savingsGoals.length === 0 && (
-                        <p>No savings goals added yet.</p>
-                    )}
-
-                    <div className="dashboard__goals">
-                        {plan.savingsGoals.map((goal) => (
-                            <div
-                                className="dashboard__card"
-                                key={goal.id}
-                            >
-                                <h3>{goal.name}</h3>
-
-                                <p>
-                                    <strong className="dashboard__amount">
-                                        {formatMoney(goal.savedAmount)}
-                                    </strong>
-                                    {" "}of{" "}
-                                    {formatMoney(goal.targetAmount)}
-                                </p>
-
-                                <progress
-                                    className="dashboard__progress"
-                                    value={Math.min(
-                                        Math.max(goal.savedAmount, 0),
-                                        Math.max(goal.targetAmount, 1)
-                                    )}
-                                    max={Math.max(goal.targetAmount, 1)}
-                                    aria-label={`${goal.name} savings progress`}
-                                />
-
-                                <p>
-                                    Target date:{" "}
-                                    {formatDate(goal.targetDate)}
-                                </p>
-
-                                <small>
-                                    Already saved and separate from your
-                                    spending balance.
-                                </small>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-
+                <SavingsPlanner
+                    plan={plan}
+                    endDate={endDate}
+                    />
                 <footer className="dashboard__footer">
                     {isSample
                         ? "Sample data for exploring PayCycle."
