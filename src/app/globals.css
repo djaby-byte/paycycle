@@ -1280,3 +1280,211 @@ body {
         gap: 8px;
     }
 }
+/* Mobile layout and navigation refinements */
+
+/* Let content shrink inside grid and flex layouts. */
+.welcome_container,
+.welcome_hero > *,
+.welcome_feature-grid > *,
+.dashboard__container,
+.dashboard__summary > *,
+.dashboard__goals > *,
+.dashboard__row > *,
+.budget-calendar__breakdown > *,
+.initial-setup .setup_field {
+    min-width: 0;
+}
+
+/* Allow long names and amounts to wrap instead of overflowing. */
+.welcome,
+.about,
+.dashboard,
+.initial-setup {
+    overflow-wrap: anywhere;
+}
+
+.dashboard__row strong {
+    white-space: normal;
+}
+
+.initial-setup input,
+.initial-setup select,
+.initial-setup textarea {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.initial-setup button,
+.welcome button,
+.dashboard__nav-control {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+}
+
+/* Make the dashboard brand comfortable to tap. */
+.dashboard__brand,
+.dashboard__brand-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+/* Use one calendar column until there is enough space for two. */
+@media (max-width: 800px) {
+    .budget-calendar__months {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    /* Place navigation actions below the brand. */
+    .dashboard__nav {
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .dashboard__nav-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 10px;
+    }
+
+    .dashboard__nav-links .dashboard__nav-control {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px;
+    }
+
+    .welcome_actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .welcome_actions button,
+    .welcome_finish button {
+        width: 100%;
+    }
+
+    .welcome_hero {
+        padding: 32px 0;
+        gap: 24px;
+    }
+
+    .dashboard__header {
+        margin-top: 28px;
+    }
+
+    .dashboard__section {
+        margin-top: 32px;
+    }
+
+    .initial-setup .setup_add,
+    .initial-setup button[type="submit"] {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome,
+    .about,
+    .dashboard,
+    .initial-setup {
+        padding: 20px 16px 48px;
+    }
+
+    .welcome h1 {
+        font-size: 2rem;
+    }
+
+    .welcome_example,
+    .welcome_feature,
+    .welcome_finish,
+    .about__card,
+    .about__callout,
+    .dashboard__card,
+    .dashboard__row {
+        padding: 16px;
+    }
+
+    /* Reduce stacked padding around setup fields. */
+    .initial-setup > div,
+    .initial-setup .setup_section {
+        padding: 16px;
+    }
+
+    .initial-setup .setup_entry {
+        margin-inline: 0;
+        padding: 12px;
+    }
+
+    .initial-setup .setup_entry legend {
+        max-width: 100%;
+    }
+
+    .initial-setup .setup_heading,
+    .initial-setup .setup_section h2 {
+        align-items: flex-start;
+        font-size: 1.25rem;
+    }
+
+    .initial-setup input[type="text"],
+    .initial-setup input[type="date"],
+    .initial-setup input[type="number"],
+    .initial-setup select {
+        font-size: 1rem;
+        padding: 12px;
+    }
+
+    .dashboard .initial-setup {
+        width: 100%;
+        padding: 16px;
+        margin: 20px auto;
+    }
+
+    /* Give calendar dates more of the available width. */
+    .dashboard__card.budget-calendar__month {
+        padding: 12px;
+    }
+
+    .budget-calendar__grid {
+        gap: 4px;
+    }
+
+    .budget-calendar__day {
+        min-height: 48px;
+        border-radius: 8px;
+    }
+
+    .budget-calendar__legend {
+        gap: 10px 16px;
+    }
+
+    .budget-calendar__breakdown {
+        gap: 16px;
+    }
+
+    .budget-calendar__breakdown dd {
+        font-size: 1.125rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .dashboard__nav-links {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .budget-calendar__breakdown {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .welcome_header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .welcome_header button {
+        width: 100%;
+    }
+}

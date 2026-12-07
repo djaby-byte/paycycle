@@ -102,6 +102,7 @@ export default function Dashboard({
                             type="button"
                             className="dashboard__button dashboard__button--secondary"
                             onClick={onHome}
+                            aria-label="PayCycle home"
                         >
                             PayCycle
                         </button>
