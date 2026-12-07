@@ -38,14 +38,20 @@ export default function BudgetCalendar({
 }: BudgetCalendarProps) {
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-    // Use the first available day if the selected date no longer exists.
-    const selectedDay =
-        days.find((day) => day.date === selectedDate) ?? days[0];
+    // Keep the forecast in date order without changing the original array.
+    const sortedDays = [...days].sort(
+        (first, second) => first.date.localeCompare(second.date)
+    );
 
-    // Separate the forecast into calendar months.
+    // Fall back to the first day if the selected date is unavailable.
+    const selectedDay =
+        sortedDays.find((day) => day.date === selectedDate) ??
+        sortedDays[0];
+
+    // Group forecast dates into their calendar months.
     const months = new Map<string, DailyBudget[]>();
 
-    for (const day of days) {
+    for (const day of sortedDays) {
         const monthKey = day.date.slice(0, 7);
         const monthDays = months.get(monthKey) ?? [];
 
@@ -96,9 +102,10 @@ export default function BudgetCalendar({
             <h2>Your daily outlook</h2>
 
             <p>
-                Select a date to explore your projected balance.
-                Colors reflect the balance at the end of each day,
-                after planned savings and spending.
+                Each date shows your planned spending allowance for that
+                day. Colors describe your projected end-of-day balance
+                after planned savings and spending. Select a date for
+                the full breakdown.
             </p>
 
             <ul
@@ -145,8 +152,6 @@ export default function BudgetCalendar({
                             }
                         );
 
-                        // The first day of the month determines the
-                        // weekday offset for the full month grid.
                         const monthStart = new Date(
                             firstDate.getFullYear(),
                             firstDate.getMonth(),
@@ -154,6 +159,7 @@ export default function BudgetCalendar({
                             12
                         );
 
+                        // Leave space for dates before the forecast starts.
                         const emptyCells =
                             monthStart.getDay() + firstDate.getDate() - 1;
 
@@ -192,7 +198,7 @@ export default function BudgetCalendar({
                                             aria-pressed={
                                                 selectedDay.date === day.date
                                             }
-                                            aria-label={`${formatDate(day.date)}: ${statusLabels[day.status]}, ending balance ${formatMoney(day.closingBalance)}`}
+                                            aria-label={`${formatDate(day.date)}: spending allowance ${formatMoney(day.spendingAllowance)}, ${statusLabels[day.status]}, ending balance ${formatMoney(day.closingBalance)}`}
                                             onClick={() =>
                                                 setSelectedDate(day.date)
                                             }
@@ -201,12 +207,18 @@ export default function BudgetCalendar({
                                                 {Number(day.date.slice(8, 10))}
                                             </span>
 
+                                            <span className="budget-calendar__allowance">
+                                                {formatMoney(
+                                                    day.spendingAllowance
+                                                )}
+                                            </span>
+
                                             <span className="budget-calendar__day-status">
                                                 {day.status === "healthy"
                                                     ? "OK"
                                                     : day.status === "low"
                                                         ? "Low"
-                                                        : "−"}
+                                                        : "Below $0"}
                                             </span>
                                         </button>
                                     ))}

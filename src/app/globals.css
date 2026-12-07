@@ -1488,3 +1488,21 @@ body {
         width: 100%;
     }
 }
+/* Daily spending allowances inside calendar dates */
+.budget-calendar__day {
+    min-height: 76px;
+}
+
+.budget-calendar__allowance {
+    max-width: 100%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .budget-calendar__allowance {
+        font-size: 0.625rem;
+    }
+}
