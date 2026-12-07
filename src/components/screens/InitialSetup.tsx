@@ -126,7 +126,7 @@ export default function InitialSetup({
                             })
                         }
                     />
-                    Spread my spending money evenly between paydays
+                    Keep my daily spending allowance the same throughout the month
                 </label>
             </div>
             {children}
