@@ -987,3 +987,13 @@ body {
         padding: 16px;
     }
 }
+.initial-setup .setup_validation {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #603244;
+}
+
+.initial-setup .setup_validation [role="status"] {
+    margin: 16px 0 0;
+    color: #a2dfbf;
+}

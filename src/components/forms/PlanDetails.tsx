@@ -19,16 +19,18 @@ interface MoneyFieldProps {
     label: string;
     value: number;
     onChange: (value: number) => void;
+    minimum?: number;
 }
 
 function MoneyField({
     id,
     label,
     value,
-    onChange
+    onChange,
+    minimum = 0.01
 }: MoneyFieldProps) {
     const [text, setText] = useState(
-        value === 0 ? "" : String(value)
+        value === 0 && minimum > 0 ? "" : String(value)
     );
 
     return (
@@ -38,7 +40,8 @@ function MoneyField({
             <input
                 id={id}
                 type="number"
-                min="0"
+                required
+                min={minimum}
                 step="0.01"
                 placeholder="0.00"
                 value={text}
@@ -46,7 +49,9 @@ function MoneyField({
                     const nextText = event.target.value;
 
                     setText(nextText);
-                    onChange(nextText === "" ? 0 : Number(nextText));
+                    onChange(
+                        nextText === "" ? 0 : Number(nextText)
+                    );
                 }}
             />
         </div>
@@ -70,6 +75,7 @@ function FrequencyField({
 
             <select
                 id={id}
+                required
                 value={value}
                 onChange={(event) => {
                     const nextValue = event.target.value;
@@ -189,6 +195,9 @@ export default function PlanDetails({
                                 <input
                                     id={`${income.id}-name`}
                                     type="text"
+                                    required
+                                    pattern={".*\\S.*"}
+                                    title="This field cannot be blank or contain only whitespace."
                                     placeholder="For example, campus job"
                                     value={income.name}
                                     onChange={(event) =>
@@ -216,6 +225,7 @@ export default function PlanDetails({
                                 <input
                                     id={`${income.id}-date`}
                                     type="date"
+                                    required
                                     value={income.nextPayday}
                                     onChange={(event) =>
                                         updateIncome({
@@ -302,6 +312,9 @@ export default function PlanDetails({
                                 <input
                                     id={`${expense.id}-name`}
                                     type="text"
+                                    required
+                                    pattern={".*\\S.*"}
+                                    title="This field cannot be blank or contain only whitespace."
                                     placeholder="For example, rent"
                                     value={expense.name}
                                     onChange={(event) =>
@@ -329,6 +342,7 @@ export default function PlanDetails({
                                 <input
                                     id={`${expense.id}-date`}
                                     type="date"
+                                    required 
                                     value={expense.nextDueDate}
                                     onChange={(event) =>
                                         updateExpense({
@@ -354,6 +368,9 @@ export default function PlanDetails({
                                 <input
                                     id={`${expense.id}-category`}
                                     type="text"
+                                    required
+                                    pattern={".*\\S.*"}
+                                    title="This field cannot be blank or contain only whitespace."
                                     placeholder="For example, housing or food"
                                     value={expense.category}
                                     onChange={(event) =>
@@ -434,7 +451,10 @@ export default function PlanDetails({
 
                                 <input
                                     id={`${goal.id}-name`}
-                                    type="text"
+                                    type="text"    
+                                    required
+                                    pattern={".*\\S.*"}
+                                    title="This field cannot be blank or contain only whitespace."
                                     placeholder="For example, emergency fund"
                                     value={goal.name}
                                     onChange={(event) =>
@@ -458,6 +478,7 @@ export default function PlanDetails({
                                 id={`${goal.id}-saved`}
                                 label="Already saved ($)"
                                 value={goal.savedAmount}
+                                minimum={0}
                                 onChange={(savedAmount) =>
                                     updateGoal({ savedAmount })
                                 }
@@ -471,6 +492,7 @@ export default function PlanDetails({
                                 <input
                                     id={`${goal.id}-date`}
                                     type="date"
+                                    required
                                     value={goal.targetDate}
                                     onChange={(event) =>
                                         updateGoal({

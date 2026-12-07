@@ -22,13 +22,26 @@ export default function InitialSetup({
     const [balanceInput, setBalanceInput] = useState(
         String(spendingSettings.currentBalance)
     );
-
+    const [validationMessage, setValidationMessage] = useState("");
     const [minimumInput, setMinimumInput] = useState(
         String(spendingSettings.minimumThreshold)
     );
 
     return (
-        <section className="initial-setup">
+        <form
+            className="initial-setup"
+            onSubmit={(event) => {
+                event.preventDefault();
+
+                setValidationMessage(
+                "All fields are valid."
+                );
+            }}
+            onChangeCapture={() => setValidationMessage("")}
+            onClickCapture={() => setValidationMessage("")}
+            onInvalidCapture={() => setValidationMessage("")}
+        >
+            
             <button type="button" onClick={onBack}>
                 Back
             </button>
@@ -53,6 +66,7 @@ export default function InitialSetup({
                 <input
                     id="starting-balance"
                     type="number"
+                    required
                     step="0.01"
                     placeholder="200.00"
                     value={balanceInput}
@@ -77,6 +91,7 @@ export default function InitialSetup({
                 <input
                     id="minimum-balance"
                     type="number"
+                    required
                     min="0"
                     step="0.01"
                     placeholder="50.00"
@@ -110,6 +125,15 @@ export default function InitialSetup({
                 </label>
             </div>
             {children}
-        </section>
+            <footer className="setup_validation">   
+                <button type="submit" className="setup_add">   
+                    Check my plan
+
+                </button>
+                <p role="status" aria-live="polite">
+                    {validationMessage}
+                </p>
+            </footer>
+        </form>
     );
 }
