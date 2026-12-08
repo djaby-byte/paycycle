@@ -8,7 +8,9 @@ import InitialSetup from "../components/screens/InitialSetup";
 import Dashboard from "../components/screens/Dashboard";
 import PlanDetails from "../components/forms/PlanDetails";
 import { useFinancialPlanContext } from "../components/FinancialPlanProvider";
-/*creating the date using the users local calendar date*/
+import { validateFinancialPlan } from "../lib/validation";
+
+// Create today's date using the user's local calendar.
 function getToday() {
     const today = new Date();
 
@@ -22,8 +24,9 @@ function getToday() {
 export default function Home() {
     const router = useRouter();
 
-    const [screen, setScreen] =
-        useState<"welcome" | "setup" | "dashboard">("welcome");
+    const [screen, setScreen] = useState<
+        "welcome" | "setup" | "dashboard"
+    >("welcome");
 
     const {
         plan,
@@ -48,12 +51,46 @@ export default function Home() {
         router.push("/sample");
     }
 
-    function handleViewPlan() {
-        setPlan((previousPlan) => ({
-            ...previousPlan,
-            startDate: previousPlan.startDate || getToday()
-        }));
+    function handleViewPlan(): string | void {
+        // Supply the start date before validating the plan.
+        const candidatePlan = {
+            ...plan,
+            startDate: plan.startDate || getToday()
+        };
 
+        const result = validateFinancialPlan(candidatePlan);
+
+        if (!result.isValid) {
+            return result.errors
+                .map((error) => {
+                    // Identify the income, expense, or goal
+                    // that needs correcting.
+                    const match = error.field.match(
+                        /^(incomes|expenses|savingsGoals)\[(\d+)\]/
+                    );
+
+                    if (!match) {
+                        return error.message;
+                    }
+
+                    const labels: Record<string, string> = {
+                        incomes: "Income",
+                        expenses: "Expense",
+                        savingsGoals: "Savings goal"
+                    };
+
+                    const entryNumber = Number(match[2]) + 1;
+
+                    return (
+                        `${labels[match[1]]} ${entryNumber}: ` +
+                        error.message
+                    );
+                })
+                .join(" ");
+        }
+
+        // Open the dashboard only after validation succeeds.
+        setPlan(candidatePlan);
         setScreen("dashboard");
     }
 
@@ -85,7 +122,10 @@ export default function Home() {
                     onBack={handleBack}
                     onComplete={handleViewPlan}
                 >
-                    <PlanDetails plan={plan} setPlan={setPlan} />
+                    <PlanDetails
+                        plan={plan}
+                        setPlan={setPlan}
+                    />
                 </InitialSetup>
             )}
         </main>
