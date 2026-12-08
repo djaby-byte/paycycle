@@ -1506,3 +1506,20 @@ body {
         font-size: 0.625rem;
     }
 }
+/* Keep calendar amounts readable on small screens. */
+.budget-calendar__allowance {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.budget-calendar__month {
+    overflow-x: auto;
+}
+
+/* Preserve room for seven readable date columns. */
+.budget-calendar__grid {
+    grid-template-columns: repeat(7, minmax(54px, 1fr));
+    padding: 4px;
+}
