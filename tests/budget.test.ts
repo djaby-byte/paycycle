@@ -159,17 +159,18 @@ function testGetDailySavings(): void {
 function testCalculateSafeDailySpending(): void {
 
     // Regular forecast with savings
+    // $300 available across 10 days
     assert.equal(
         calculateSafeDailySpending(
             forecast, contributions, 50
         ),
-        7.5
+        30
     );
 
     // No savings contributions
     assert.equal(
         calculateSafeDailySpending(forecast, [], 50),
-        12.5
+        35
     );
 
     // No income or expenses
@@ -179,7 +180,6 @@ function testCalculateSafeDailySpending(): void {
         [0, 0, 0]
     );
 
-    // $100 available over three days, rounded down
     assert.equal(
         calculateSafeDailySpending(flat, [], 50),
         33.33
@@ -193,12 +193,26 @@ function testCalculateSafeDailySpending(): void {
         0
     );
 
-    // Already below the minimum threshold
+    // Redistribute spending despite an initial low balance
     assert.equal(
         calculateSafeDailySpending(
-            makeForecast(40, [0, 100], [0, 0]), [], 50
+            makeForecast(40, [0, 100], [0, 0]),
+            [],
+            50
         ),
-        0
+        45
+    );
+
+    // Recovery after negative balances
+    const recovery = makeForecast(
+        200,
+        [0, 0, 0, 500, 0, 0],
+        [0, 175, 100, 0, 100, 0]
+    );
+
+    assert.equal(
+        calculateSafeDailySpending(recovery, [], 50),
+        45.83
     );
 
     // Empty forecast
@@ -208,6 +222,7 @@ function testCalculateSafeDailySpending(): void {
 
     console.log("All calculateSafeDailySpending tests passed!");
 }
+
 function testCalculateFlexibleDailySpending(): void {
 
     // Two pay cycles
@@ -263,12 +278,69 @@ function testCalculateFlexibleDailySpending(): void {
 
     assert.deepEqual(
         calculateFlexibleDailySpending(infeasible, [], 50),
-        [0, 0]
+        [0, 90]
     );
 
     // Empty forecast
     assert.throws(() =>
         calculateFlexibleDailySpending([], [], 50)
+    );
+
+    // Test financial recovery after low and negative balances
+    const recovery = makeForecast(
+        200,
+        [0, 0, 0, 500, 0, 0],
+        [0, 175, 100, 0, 100, 0]
+    );
+
+    const recoveryAllowances =
+        calculateFlexibleDailySpending(
+            recovery,
+            [],
+            50
+        );
+
+    assert.deepEqual(
+        recoveryAllowances,
+        [0, 0, 0, 91.66, 91.66, 91.66]
+    );
+
+    const recoveryBudget = generateDailyBudget(
+        recovery,
+        [],
+        recoveryAllowances,
+        50
+    );
+
+    // Has green days
+    assert.ok(
+        recoveryBudget.some(day => day.status == "healthy")
+    );
+
+    // Has yellow days
+    assert.ok(
+        recoveryBudget.some(day => day.status == "low")
+    );
+
+    // Has red days
+    assert.ok(
+        recoveryBudget.some(day => day.status == "negative")
+    );
+
+    // Has nonzero spending allowances
+    assert.ok(
+        recoveryBudget.some(day => day.spendingAllowance > 0)
+    );
+
+    // Ends on a green day
+    assert.equal(
+        recoveryBudget[recoveryBudget.length - 1].status,
+        "healthy"
+    );
+
+    assert.equal(
+        recoveryBudget[recoveryBudget.length - 1].closingBalance,
+        50.02
     );
 
     console.log("All calculateFlexibleDailySpending tests passed!");
@@ -433,17 +505,17 @@ function testGenerateBudgetPlan(): void {
     );
 
     assert.deepEqual(even.summary, {
-        dailySpendingAllowance: 7.5,
-        totalSpendingAllowance: 75,
+        dailySpendingAllowance: 30,
+        totalSpendingAllowance: 300,
         totalIncome: 600,
         totalExpenses: 400,
         totalSavings: 50,
         startingBalance: 200,
-        endingBalance: 275,
-        lowestBalance: 50,
+        endingBalance: 50,
+        lowestBalance: -40,
         lowBalanceDays: 0,
-        negativeBalanceDays: 0,
-        isFeasible: true
+        negativeBalanceDays: 2,
+        isFeasible: false
     });
 
     // Flexible spending
@@ -459,11 +531,19 @@ function testGenerateBudgetPlan(): void {
         flexiblePlan, startDate, endDate
     );
 
-    assert.deepEqual(flexible.summary, {
-        ...even.summary,
-        totalSpendingAllowance: 300,
-        endingBalance: 50
-    });
+assert.deepEqual(flexible.summary, {
+dailySpendingAllowance: 7.5,
+totalSpendingAllowance: 300,
+totalIncome: 600,
+totalExpenses: 400,
+totalSavings: 50,
+startingBalance: 200,
+endingBalance: 50,
+lowestBalance: 50,
+lowBalanceDays: 0,
+negativeBalanceDays: 0,
+isFeasible: true
+});
 
     assert.deepEqual(
         flexible.dailyBudgets.map(day => day.spendingAllowance),

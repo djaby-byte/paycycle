@@ -8,16 +8,27 @@ import type {
     BudgetPlan
 } from "../types/financial";
 
-import { generateDailyForecast, getBalanceStatus } from "./forecast";
-import { generateSavingsContributions } from "./savings";
-import { validateFinancialPlan, isValidDate } from "./validation";
+import {
+    generateDailyForecast,
+    getBalanceStatus
+} from "./forecast";
+
+import {
+    generateSavingsContributions
+} from "./savings";
+
+import {
+    validateFinancialPlan,
+    isValidDate
+} from "./validation";
 
 
-//  Calculate total savings contributions for a given day
+// 1. Calculate total savings contributions for a given day
 export function getDailySavings(
     contributions: DailySavingsContribution[],
     date: DateString
 ): number {
+
     let totalSavings = 0;
 
     for (const contribution of contributions) {
@@ -30,24 +41,67 @@ export function getDailySavings(
 }
 
 
-// Calculate a constant daily spending allowance
+// 2. Calculate a constant daily spending allowance
 export function calculateSafeDailySpending(
     forecast: DailyForecast[],
     contributions: DailySavingsContribution[],
     minimumThreshold: number
 ): number {
+
     if (forecast.length == 0) {
         throw new Error("Forecast cannot be empty");
     }
 
-    let cumulativeSavings = 0;
-    let safeDailySpending = Infinity;
+    // Calculate spending allowances using the flexible algorithm
+    const flexibleAllowances = calculateFlexibleDailySpending(
+        forecast,
+        contributions,
+        minimumThreshold
+    );
 
-    for (let i = 0; i < forecast.length; i++) {
-        const day = forecast[i];
+    let totalSpending = 0;
+
+    // Calculate total available spending in cents
+    for (const allowance of flexibleAllowances) {
+        totalSpending += Math.round(allowance * 100);
+    }
+
+    // Distribute spending evenly across the entire period
+    const dailySpending = Math.floor(
+        totalSpending / forecast.length
+    );
+
+    return dailySpending / 100;
+}
+
+
+// 3. Calculate recovery-aware flexible spending allowances
+export function calculateFlexibleDailySpending(
+    forecast: DailyForecast[],
+    contributions: DailySavingsContribution[],
+    minimumThreshold: number
+): number[] {
+
+    if (forecast.length == 0) {
+        throw new Error("Forecast cannot be empty");
+    }
+
+    const allowances: number[] =
+        new Array(forecast.length).fill(0);
+
+    const availableBalances: number[] = [];
+
+    let cumulativeSavings = 0;
+    let cumulativeSpending = 0;
+
+    const threshold = Math.round(minimumThreshold * 100);
+
+    // Calculate available balances after planned savings
+    for (const day of forecast) {
 
         const dailySavings = getDailySavings(
-            contributions, day.date
+            contributions,
+            day.date
         );
 
         cumulativeSavings += Math.round(dailySavings * 100);
@@ -57,55 +111,9 @@ export function calculateSafeDailySpending(
             - cumulativeSavings;
 
         const availableBalance =
-            adjustedBalance - Math.round(minimumThreshold * 100);
-
-        const maximumDailySpending = availableBalance / (i + 1);
-
-        if (maximumDailySpending < safeDailySpending) {
-            safeDailySpending = maximumDailySpending;
-        }
-    }
-
-    return Math.max(0, Math.floor(safeDailySpending)) / 100;
-}
-
-
-// Calculate flexible daily spending allowances
-export function calculateFlexibleDailySpending(
-    forecast: DailyForecast[],
-    contributions: DailySavingsContribution[],
-    minimumThreshold: number
-): number[] {
-    if (forecast.length == 0) {
-        throw new Error("Forecast cannot be empty");
-    }
-
-    const allowances: number[] = [];
-    const availableBalances: number[] = [];
-
-    let cumulativeSavings = 0;
-    let cumulativeSpending = 0;
-
-    // Calculate available balances after savings and reserve
-    for (const day of forecast) {
-        const dailySavings = getDailySavings(
-            contributions, day.date
-        );
-
-        cumulativeSavings += Math.round(dailySavings * 100);
-
-        const availableBalance =
-            Math.round(day.closingBalance * 100)
-            - cumulativeSavings
-            - Math.round(minimumThreshold * 100);
+            adjustedBalance - threshold;
 
         availableBalances.push(availableBalance);
-    }
-
-    // If existing commitments are unaffordable,
-    // do not allocate discretionary spending
-    if (availableBalances.some(balance => balance < 0)) {
-        return new Array<number>(forecast.length).fill(0);
     }
 
     let cycleStart = 0;
@@ -126,8 +134,12 @@ export function calculateFlexibleDailySpending(
 
         let safeDailySpending = Infinity;
 
-        // Consider every remaining day in the forecast
-        for (let i = cycleStart; i < forecast.length; i++) {
+        // Consider all remaining financial commitments
+        for (
+            let i = cycleStart;
+            i < forecast.length;
+            i++
+        ) {
 
             const spendingDays = Math.min(
                 i - cycleStart + 1,
@@ -137,8 +149,10 @@ export function calculateFlexibleDailySpending(
             const availableBalance =
                 availableBalances[i] - cumulativeSpending;
 
+            // A shortage restricts the current cycle,
+            // not the entire forecast
             const maximumDailySpending =
-                availableBalance / spendingDays;
+                Math.max(0, availableBalance) / spendingDays;
 
             if (maximumDailySpending < safeDailySpending) {
                 safeDailySpending = maximumDailySpending;
@@ -146,16 +160,20 @@ export function calculateFlexibleDailySpending(
         }
 
         safeDailySpending = Math.max(
-            0, Math.floor(safeDailySpending)
+            0,
+            Math.floor(safeDailySpending)
         );
 
-        // Assign the allowance to each day in this pay cycle
+        // Assign spending allowances for the current cycle
         for (let i = cycleStart; i < cycleEnd; i++) {
-            allowances.push(safeDailySpending / 100);
+            allowances[i] = safeDailySpending / 100;
         }
 
-        cumulativeSpending += safeDailySpending * cycleLength;
+        // Track previously allocated spending
+        cumulativeSpending +=
+            safeDailySpending * cycleLength;
 
+        // Recalculate when the next pay cycle begins
         cycleStart = cycleEnd;
     }
 
@@ -163,13 +181,14 @@ export function calculateFlexibleDailySpending(
 }
 
 
-//  Generate the daily budgeting plan
+// 4. Generate the daily budgeting plan
 export function generateDailyBudget(
     forecast: DailyForecast[],
     contributions: DailySavingsContribution[],
     dailySpendingAllowance: number | number[],
     minimumThreshold: number
 ): DailyBudget[] {
+
     if (forecast.length == 0) {
         throw new Error("Forecast cannot be empty");
     }
@@ -188,13 +207,14 @@ export function generateDailyBudget(
     let runningBalance = forecast[0].openingBalance;
 
     for (let i = 0; i < forecast.length; i++) {
+
         const day = forecast[i];
 
         const savingsContribution = getDailySavings(
-            contributions, day.date
+            contributions,
+            day.date
         );
 
-        // Support both constant and flexible spending
         const spendingAllowance =
             typeof dailySpendingAllowance == "number"
                 ? dailySpendingAllowance
@@ -233,15 +253,17 @@ export function generateDailyBudget(
 }
 
 
-// Generate the overall budget summary
+// 5. Generate the overall budget summary
 export function generateBudgetSummary(
     dailyBudgets: DailyBudget[]
 ): BudgetSummary {
+
     if (dailyBudgets.length == 0) {
         throw new Error("Daily budget cannot be empty");
     }
 
-    const startingBalance = dailyBudgets[0].openingBalance;
+    const startingBalance =
+        dailyBudgets[0].openingBalance;
 
     const endingBalance =
         dailyBudgets[dailyBudgets.length - 1].closingBalance;
@@ -253,11 +275,14 @@ export function generateBudgetSummary(
     let totalIncome = 0;
     let totalExpenses = 0;
     let totalSavings = 0;
+
     let lowestBalance = dailyBudgets[0].closingBalance;
+
     let lowBalanceDays = 0;
     let negativeBalanceDays = 0;
 
     for (const day of dailyBudgets) {
+
         totalIncome += day.income;
         totalExpenses += day.expenses;
         totalSavings += day.savingsContribution;
@@ -279,11 +304,19 @@ export function generateBudgetSummary(
 
     const summary: BudgetSummary = {
         dailySpendingAllowance,
+
         totalSpendingAllowance:
             Math.round(totalSpendingAllowance * 100) / 100,
-        totalIncome: Math.round(totalIncome * 100) / 100,
-        totalExpenses: Math.round(totalExpenses * 100) / 100,
-        totalSavings: Math.round(totalSavings * 100) / 100,
+
+        totalIncome:
+            Math.round(totalIncome * 100) / 100,
+
+        totalExpenses:
+            Math.round(totalExpenses * 100) / 100,
+
+        totalSavings:
+            Math.round(totalSavings * 100) / 100,
+
         startingBalance,
         endingBalance,
         lowestBalance,
@@ -296,13 +329,14 @@ export function generateBudgetSummary(
 }
 
 
-// Generate the complete budget plan
+// 6. Generate the complete budget plan
 export function generateBudgetPlan(
     plan: FinancialPlan,
     startDate: DateString,
     endDate: DateString
 ): BudgetPlan {
-    
+
+    // Validate financial information
     const validation = validateFinancialPlan(plan);
 
     if (!validation.isValid) {
@@ -316,7 +350,7 @@ export function generateBudgetPlan(
     if (startDate > endDate) {
         throw new Error("Start date cannot be after end date");
     }
-    
+
     const minimumThreshold =
         plan.spendingSettings.minimumThreshold;
 
@@ -332,15 +366,31 @@ export function generateBudgetPlan(
         endDate
     );
 
+    let totalIncome = 0;
+    let totalExpenses = 0;
+
+    for (const day of forecast) {
+        totalIncome += Math.round(day.income * 100);
+        totalExpenses += Math.round(day.expenses * 100);
+    }
+
     let spendingAllowance: number | number[];
 
-    if (plan.spendingSettings.spreadSpendingEvenly) {
+    // If expenses exceed income, preserve the user's balance
+    if (totalExpenses > totalIncome) {
+
+        spendingAllowance = 0;
+
+    } else if (plan.spendingSettings.spreadSpendingEvenly) {
+
         spendingAllowance = calculateSafeDailySpending(
             forecast,
             contributions,
             minimumThreshold
         );
+
     } else {
+
         spendingAllowance = calculateFlexibleDailySpending(
             forecast,
             contributions,
