@@ -10,6 +10,7 @@ import type {
 
 import { generateDailyForecast, getBalanceStatus } from "./forecast";
 import { generateSavingsContributions } from "./savings";
+import { validateFinancialPlan, isValidDate } from "./validation";
 
 
 //  Calculate total savings contributions for a given day
@@ -301,6 +302,21 @@ export function generateBudgetPlan(
     startDate: DateString,
     endDate: DateString
 ): BudgetPlan {
+    
+    const validation = validateFinancialPlan(plan);
+
+    if (!validation.isValid) {
+        throw new Error("Invalid financial plan");
+    }
+
+    if (!isValidDate(startDate) || !isValidDate(endDate)) {
+        throw new Error("Invalid forecast dates");
+    }
+
+    if (startDate > endDate) {
+        throw new Error("Start date cannot be after end date");
+    }
+    
     const minimumThreshold =
         plan.spendingSettings.minimumThreshold;
 

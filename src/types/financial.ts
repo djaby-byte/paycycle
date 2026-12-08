@@ -118,3 +118,13 @@ export interface BudgetPlan {
     dailyBudgets: DailyBudget[];
     summary: BudgetSummary;
 }
+
+export interface ValidationError {
+    field: string;
+    message: string;
+}
+
+export interface ValidationResult {
+    isValid: boolean;
+    errors: ValidationError[];
+}
